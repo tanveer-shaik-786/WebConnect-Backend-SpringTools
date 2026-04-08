@@ -48,7 +48,7 @@ public class AppointmentController {
     }
 
     @GetMapping("/doctor/{doctorId}")
-    public List<Appointment> getDoctorAppointments(@PathVariable Long doctorId) {
+    public List<AppointmentResponseDTO> getDoctorAppointments(@PathVariable Long doctorId) {
         return appointmentService.findByDoctorId(doctorId);
     }
 
@@ -72,7 +72,7 @@ public class AppointmentController {
         User user = userRepository.findByEmail(principal.getName().trim().toLowerCase())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.getName()));
         if (user.getRole() == Role.DOCTOR) {
-            return appointmentService.findByDoctorIdEnriched(user.getId());
+            return appointmentService.findByDoctorId(user.getId());
         }
         return appointmentService.findByPatientId(user.getId());
     }

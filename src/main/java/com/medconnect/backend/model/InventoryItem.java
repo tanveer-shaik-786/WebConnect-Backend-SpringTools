@@ -12,14 +12,32 @@ public class InventoryItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 255)
-    private String name;
+    /** Persisted in legacy {@code name} column for DB compatibility. */
+    @Column(name = "name", nullable = false, length = 255)
+    private String medicineName;
 
     @Column(nullable = false)
     private Integer quantity;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
+
+    @Column(length = 64)
+    private String unit;
+
+    @Column(length = 100)
+    private String category;
+
+    /** Low-stock warning; defaults to 10 when persisting if unset. */
+    @Column(name = "min_threshold")
+    private Integer minThreshold = 10;
+
+    @PrePersist
+    public void prePersist() {
+        if (minThreshold == null) {
+            minThreshold = 10;
+        }
+    }
 
     public Long getId() {
         return id;
@@ -29,12 +47,22 @@ public class InventoryItem {
         this.id = id;
     }
 
-    public String getName() {
-        return name;
+    public String getMedicineName() {
+        return medicineName;
     }
 
+    public void setMedicineName(String medicineName) {
+        this.medicineName = medicineName;
+    }
+
+    /** Alias for compatibility with older code paths. */
+    public String getName() {
+        return medicineName;
+    }
+
+    /** Alias for compatibility with older code paths. */
     public void setName(String name) {
-        this.name = name;
+        this.medicineName = name;
     }
 
     public Integer getQuantity() {
@@ -51,5 +79,29 @@ public class InventoryItem {
 
     public void setPrice(BigDecimal price) {
         this.price = price;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public Integer getMinThreshold() {
+        return minThreshold;
+    }
+
+    public void setMinThreshold(Integer minThreshold) {
+        this.minThreshold = minThreshold;
     }
 }
